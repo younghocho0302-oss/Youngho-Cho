@@ -1,0 +1,199 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* 색은 변수로 관리: 라이트 테마는 아래 [data-theme="light"]에서 덮어씀 */
+:root {
+  --bg: #1c1f26;
+  --panel: #2a2e37;
+  --text: #fff;
+  --muted: #9aa3b2;
+  --key: #3b404b;
+  --key-text: #fff;
+  --fn: #5a6070;
+  --line: #3b404b;
+}
+
+[data-theme="light"] {
+  --bg: #eef1f6;
+  --panel: #ffffff;
+  --text: #1c1f26;
+  --muted: #6b7280;
+  --key: #e9ecf2;
+  --key-text: #1c1f26;
+  --fn: #cfd5df;
+  --line: #e5e7eb;
+}
+
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  transition: background 0.2s;
+  font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+}
+
+.calculator {
+  width: min(340px, 92vw);
+  padding: 20px;
+  border-radius: 24px;
+  position: relative;
+  background: var(--panel);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+.display {
+  padding: 16px 12px 20px;
+  text-align: right;
+  color: var(--text);
+  overflow: hidden;
+}
+
+.expression {
+  min-height: 1.4em;
+  font-size: 1rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.result {
+  font-size: 2.6rem;
+  font-weight: 300;
+  word-break: break-all;
+  cursor: copy;
+}
+
+.result.error {
+  font-size: 1.6rem;
+  color: #ff7a7a;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.key {
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  color: var(--key-text);
+  background: var(--key);
+  cursor: pointer;
+  transition: filter 0.1s, transform 0.05s;
+}
+
+.key:hover { filter: brightness(1.15); }
+.key:active { transform: scale(0.94); }
+.key:focus-visible { outline: 2px solid #7fb3ff; outline-offset: 2px; }
+
+.key.fn { background: var(--fn); }
+.key.op { background: #ff9f2e; color: #fff; }
+.key.op.active { background: #fff; color: #ff9f2e; }
+.key.eq { background: #3d8bfd; color: #fff; }
+
+/* 상단 도구 버튼 */
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.tool {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.tool:hover, .tool[aria-pressed="true"] { background: var(--key); }
+
+/* 계산 기록 패널 */
+.history {
+  position: absolute;
+  top: 64px;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+}
+
+.history[hidden] { display: none; }
+
+.history-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.history-clear {
+  border: none;
+  background: none;
+  color: #ff7a7a;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.history-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.history-list li button {
+  width: 100%;
+  padding: 10px 4px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  text-align: right;
+  cursor: pointer;
+  font: inherit;
+}
+
+.history-list li button:hover { background: var(--key); }
+.history-list .h-expr { display: block; font-size: 0.85rem; color: var(--muted); }
+.history-list .h-result { display: block; font-size: 1.3rem; }
+
+.history-empty {
+  margin-top: 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* 복사 알림 */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 0.9rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.toast.show { opacity: 1; }
