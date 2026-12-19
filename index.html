@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Youngho-Cho 웹앱</title>
+  <meta name="theme-color" content="#f3f5f9">
+  <link rel="icon" href="calculator/icons/icon-192.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #f3f5f9;
+      color: #1c1f26;
+      font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.5;
+    }
+    main { max-width: 560px; margin: 0 auto; padding: 40px 16px; display: grid; gap: 16px; }
+    h1 { font-size: 1.6rem; }
+    .lead { color: #6b7280; }
+    .app {
+      display: flex; align-items: center; gap: 16px;
+      padding: 16px; border-radius: 16px; background: #fff;
+      color: inherit; text-decoration: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .app:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+    .app img { width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0; }
+    .app strong { display: block; font-size: 1.1rem; }
+    .app span { color: #6b7280; font-size: 0.92rem; }
+    .howto { padding: 16px; border-radius: 16px; background: #eaf2ff; font-size: 0.92rem; }
+    .howto ol { margin: 6px 0 0 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>웹앱 모음</h1>
+    <p class="lead">설치 없이 바로 쓰고, 휴대폰 홈 화면에 앱처럼 추가할 수 있어요.</p>
+
+    <a class="app" href="calculator/">
+      <img src="calculator/icons/icon-192.png" alt="">
+      <div><strong>계산기</strong><span>사칙연산 · 계산 기록 · 라이트/다크 테마</span></div>
+    </a>
+
+    <a class="app" href="loan/">
+      <img src="loan/icons/icon-192.png" alt="">
+      <div><strong>대출 상환 계산기</strong><span>원리금 균등 / 만기 일시 상환 · 상환 스케줄</span></div>
+    </a>
+
+    <div class="howto">
+      <strong>📱 안드로이드 홈 화면에 추가하기</strong>
+      <ol>
+        <li>Chrome에서 원하는 앱을 엽니다.</li>
+        <li>오른쪽 위 <b>⋮</b> 메뉴 → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누릅니다.</li>
+        <li>한 번 연 뒤에는 인터넷 없이도 사용할 수 있어요.</li>
+      </ol>
+    </div>
+  </main>
+</body>
+</html>

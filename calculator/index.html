@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>계산기</title>
+  <meta name="theme-color" content="#2a2e37">
+  <meta name="description" content="사칙연산 계산기 (기록·테마·복사)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -56,5 +61,11 @@
   </main>
   <script src="calc.js"></script>
   <script src="app.js"></script>
+  <script>
+    // 서비스 워커 등록: 홈 화면 설치와 오프라인 사용을 가능하게 함 (https 또는 localhost에서만 동작)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+  </script>
 </body>
 </html>

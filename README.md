@@ -1,5 +1,22 @@
 # Youngho-Cho
 
+브라우저에서 바로 쓰는 웹앱 모음입니다. 루트의 `index.html`에서 두 앱을 고를 수 있습니다.
+
+## 📱 안드로이드 휴대폰에서 쓰기 (PWA)
+
+두 앱은 PWA라서 홈 화면에 설치하면 전용 아이콘으로, 주소창 없이 열리고 **오프라인에서도** 동작합니다.
+
+1. 저장소를 공개로 전환: **Settings → General → Danger Zone → Change visibility → Public**
+   (GitHub 무료 요금제는 공개 저장소에서만 Pages를 쓸 수 있습니다.)
+2. **Settings → Pages**에서 Source를 **Deploy from a branch**, 브랜치 `main`, 폴더 `/ (root)`로 저장
+3. 1~2분 후 휴대폰 Chrome에서 아래 주소를 엽니다.
+   - 홈: `https://younghocho0302-oss.github.io/Youngho-Cho/`
+   - 계산기: `https://younghocho0302-oss.github.io/Youngho-Cho/calculator/`
+   - 대출 상환 계산기: `https://younghocho0302-oss.github.io/Youngho-Cho/loan/`
+4. Chrome **⋮** 메뉴 → **홈 화면에 추가** 또는 **앱 설치**
+
+> 앱 파일을 수정한 뒤에는 각 앱의 `sw.js`에 있는 `CACHE` 버전(예: `calculator-v1` → `calculator-v2`)을 올려야 휴대폰에 새 버전이 확실히 반영됩니다.
+
 ## 계산기 (`calculator/`)
 
 브라우저에서 동작하는 사칙연산 계산기입니다. 설치 없이 `calculator/index.html`을 브라우저로 열면 됩니다.
@@ -22,6 +39,7 @@
 | `style.css` | 디자인 |
 | `calc.js` | 계산 로직 (`eval` 미사용) |
 | `app.js` | 버튼·키보드 입력, 기록·테마·복사 처리 |
+| `manifest.webmanifest`, `sw.js`, `icons/` | PWA 설치·오프라인 지원 |
 
 ## 대출 상환 계산기 (`loan/`)
 
