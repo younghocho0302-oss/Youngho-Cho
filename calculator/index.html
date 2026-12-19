@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>계산기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="calculator" aria-label="계산기">
+    <div class="display">
+      <div class="expression" id="expression" aria-live="polite"></div>
+      <div class="result" id="result" aria-live="polite">0</div>
+    </div>
+    <div class="keys">
+      <button class="key fn" data-action="clear">C</button>
+      <button class="key fn" data-action="backspace" aria-label="지우기">⌫</button>
+      <button class="key fn" data-action="percent">%</button>
+      <button class="key op" data-op="/" aria-label="나누기">÷</button>
+
+      <button class="key" data-num="7">7</button>
+      <button class="key" data-num="8">8</button>
+      <button class="key" data-num="9">9</button>
+      <button class="key op" data-op="*" aria-label="곱하기">×</button>
+
+      <button class="key" data-num="4">4</button>
+      <button class="key" data-num="5">5</button>
+      <button class="key" data-num="6">6</button>
+      <button class="key op" data-op="-" aria-label="빼기">−</button>
+
+      <button class="key" data-num="1">1</button>
+      <button class="key" data-num="2">2</button>
+      <button class="key" data-num="3">3</button>
+      <button class="key op" data-op="+" aria-label="더하기">+</button>
+
+      <button class="key" data-action="negate" aria-label="부호 바꾸기">±</button>
+      <button class="key" data-num="0">0</button>
+      <button class="key" data-action="dot" aria-label="소수점">.</button>
+      <button class="key eq" data-action="equals" aria-label="계산">=</button>
+    </div>
+  </main>
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
