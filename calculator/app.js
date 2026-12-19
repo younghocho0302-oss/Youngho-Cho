@@ -63,11 +63,12 @@ function equals() {
   if (!tokens.length) return;
   try {
     const value = evaluate(tokens);
-    const shown = tokens;
+    const exprText = tokens.map(t => (typeof t === "number" ? format(t) : OP_SYMBOL[t])).join(" ");
     tokens = [];
     current = String(value);
     justEvaluated = true;
-    expressionEl.textContent = shown.map(t => (typeof t === "number" ? format(t) : OP_SYMBOL[t])).join(" ") + " =";
+    expressionEl.textContent = exprText + " =";
+    addHistory(exprText, current);
     resultEl.classList.remove("error");
     resultEl.textContent = format(current);
     document.querySelectorAll(".key.op").forEach(btn => btn.classList.remove("active"));
@@ -121,6 +122,7 @@ document.querySelector(".keys").addEventListener("click", e => {
 });
 
 document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; // Ctrl+C 같은 단축키는 브라우저에 맡김
   const k = e.key;
   if (/^[0-9]$/.test(k)) inputNumber(k);
   else if (["+", "-", "*", "/"].includes(k)) inputOperator(k);
@@ -128,9 +130,119 @@ document.addEventListener("keydown", e => {
   else if (k === "Enter" || k === "=") { e.preventDefault(); equals(); }
   else if (k === "Backspace") backspace();
   else if (k === "Escape" || k.toLowerCase() === "c") clearAll();
+  else if (k.toLowerCase() === "h") toggleHistory();
   else if (k === "%") percent();
   else return;
   e.preventDefault();
 });
 
+// ── 계산 기록 (브라우저에 저장되어 새로고침해도 남음) ──────────────
+const HISTORY_KEY = "calc-history";
+const HISTORY_MAX = 50;
+const historyEl = document.getElementById("history");
+const historyListEl = document.getElementById("history-list");
+const historyEmptyEl = document.getElementById("history-empty");
+const historyToggle = document.getElementById("history-toggle");
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || []; }
+  catch { return []; }
+}
+
+function saveHistory(list) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list)); } catch { /* 저장 불가 환경은 무시 */ }
+}
+
+function addHistory(expr, result) {
+  const list = loadHistory();
+  list.unshift({ expr, result });
+  saveHistory(list.slice(0, HISTORY_MAX));
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = loadHistory();
+  historyListEl.innerHTML = "";
+  list.forEach(item => {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.title = "이 결과를 불러오기";
+    const ex = document.createElement("span");
+    ex.className = "h-expr";
+    ex.textContent = item.expr + " =";
+    const re = document.createElement("span");
+    re.className = "h-result";
+    re.textContent = format(item.result);
+    btn.append(ex, re);
+    btn.addEventListener("click", () => useHistory(item.result));
+    li.append(btn);
+    historyListEl.append(li);
+  });
+  historyEmptyEl.hidden = list.length > 0;
+}
+
+// 기록을 누르면 그 결과를 현재 숫자로 불러와 이어서 계산
+function useHistory(result) {
+  if (justEvaluated) tokens = [];
+  current = result;
+  justEvaluated = false;
+  toggleHistory(false);
+  render();
+}
+
+function toggleHistory(force) {
+  const open = typeof force === "boolean" ? force : historyEl.hidden;
+  historyEl.hidden = !open;
+  historyToggle.setAttribute("aria-pressed", String(open));
+}
+
+historyToggle.addEventListener("click", () => toggleHistory());
+document.getElementById("history-clear").addEventListener("click", () => {
+  saveHistory([]);
+  renderHistory();
+});
+
+// ── 라이트/다크 테마 ─────────────────────────────────────────────
+const THEME_KEY = "calc-theme";
+const themeToggle = document.getElementById("theme-toggle");
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeToggle.textContent = theme === "light" ? "🌙" : "☀️";
+  themeToggle.setAttribute("aria-label", theme === "light" ? "다크 테마로" : "라이트 테마로");
+}
+
+themeToggle.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch { /* 무시 */ }
+});
+
+// ── 결과 복사 ────────────────────────────────────────────────────
+const toastEl = document.getElementById("toast");
+let toastTimer;
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1200);
+}
+
+resultEl.addEventListener("click", async () => {
+  if (resultEl.classList.contains("error")) return;
+  const text = current === "" ? "0" : current; // 쉼표 없이 순수 숫자로 복사
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast("복사됨: " + text);
+  } catch {
+    showToast("복사할 수 없어요");
+  }
+});
+
+// ── 시작 ─────────────────────────────────────────────────────────
+let savedTheme = null;
+try { savedTheme = localStorage.getItem(THEME_KEY); } catch { /* 무시 */ }
+applyTheme(savedTheme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+renderHistory();
 render();

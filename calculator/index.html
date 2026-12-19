@@ -8,10 +8,25 @@
 </head>
 <body>
   <main class="calculator" aria-label="계산기">
+    <div class="toolbar">
+      <button class="tool" id="theme-toggle" aria-label="테마 바꾸기" title="테마 바꾸기">🌙</button>
+      <button class="tool" id="history-toggle" aria-label="계산 기록" title="계산 기록 (H)">🕘</button>
+    </div>
+
+    <section class="history" id="history" hidden aria-label="계산 기록">
+      <div class="history-head">
+        <span>계산 기록</span>
+        <button class="history-clear" id="history-clear">전체 삭제</button>
+      </div>
+      <ul class="history-list" id="history-list"></ul>
+      <p class="history-empty" id="history-empty">아직 기록이 없어요</p>
+    </section>
+
     <div class="display">
       <div class="expression" id="expression" aria-live="polite"></div>
-      <div class="result" id="result" aria-live="polite">0</div>
+      <div class="result" id="result" aria-live="polite" title="클릭하면 복사">0</div>
     </div>
+    <div class="toast" id="toast" role="status"></div>
     <div class="keys">
       <button class="key fn" data-action="clear">C</button>
       <button class="key fn" data-action="backspace" aria-label="지우기">⌫</button>
