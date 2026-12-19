@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>주택 양도세 계산기</title>
+  <meta name="theme-color" content="#0f9d74">
+  <meta name="description" content="2027·2028·2029년 양도 시 주택 양도소득세 비교 (재건축 포함)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>주택 양도세 계산기</h1>
+      <p class="lead">2027 · 2028 · 2029년에 팔 때 양도소득세와 지방소득세를 비교해요. (2026년 세제개편 정부안 기준)</p>
+    </header>
+
+    <form id="form" class="card form" novalidate>
+      <!-- 1. 기본 정보 -->
+      <h2><span class="num">1</span>양도 정보</h2>
+      <label class="field">
+        <span class="label">양도 예정가액</span>
+        <div class="input-wrap"><input id="salePrice" class="money" inputmode="numeric" value="2,500,000,000"><span class="unit">원</span></div>
+        <span class="hint" data-for="salePrice"></span>
+      </label>
+      <label class="field">
+        <span class="label">양도 예정 월 <small>(각 연도의 같은 달에 판다고 가정)</small></span>
+        <div class="input-wrap"><select id="saleMonth"></select></div>
+      </label>
+
+      <fieldset class="field">
+        <legend class="label">1세대 1주택인가요?</legend>
+        <div class="seg">
+          <label><input type="radio" name="oneHouse" value="yes" checked><span>예, 1세대 1주택</span></label>
+          <label><input type="radio" name="oneHouse" value="no"><span>아니요, 다주택</span></label>
+        </div>
+      </fieldset>
+      <div data-show="oneHouse:yes">
+        <label class="check"><input type="checkbox" id="adjAtAcq"> 취득 당시 조정대상지역이었어요 <small>(비과세에 거주 2년 필요)</small></label>
+      </div>
+      <div data-show="oneHouse:no" class="sub-fields">
+        <label class="field">
+          <span class="label">보유 주택 수</span>
+          <div class="input-wrap"><select id="houses"><option value="2">2주택</option><option value="3">3주택 이상</option></select></div>
+        </label>
+        <label class="check"><input type="checkbox" id="adjAtSale" checked> 팔 때 조정대상지역이에요 <small>(중과 대상)</small></label>
+      </div>
+
+      <!-- 2. 취득·재건축 -->
+      <h2><span class="num">2</span>취득 정보</h2>
+      <fieldset class="field">
+        <legend class="label">재건축 주택인가요?</legend>
+        <div class="seg">
+          <label><input type="radio" name="recon" value="yes" checked><span>예, 재건축</span></label>
+          <label><input type="radio" name="recon" value="no"><span>아니요</span></label>
+        </div>
+      </fieldset>
+      <div class="row2">
+        <label class="field">
+          <span class="label">주택 구입 연월</span>
+          <div class="input-wrap"><input id="acqYm" type="month" value="2010-03"></div>
+        </label>
+        <label class="field">
+          <span class="label" data-recon-label="원구입가 (기존 주택)" data-plain-label="취득가액">원구입가 (기존 주택)</span>
+          <div class="input-wrap"><input id="acqPrice" class="money" inputmode="numeric" value="500,000,000"><span class="unit">원</span></div>
+          <span class="hint" data-for="acqPrice"></span>
+        </label>
+      </div>
+      <div data-show="recon:yes" class="sub-fields">
+        <label class="field">
+          <span class="label">관리처분계획 인가 연월</span>
+          <div class="input-wrap"><input id="approvalYm" type="month" value="2018-06"></div>
+        </label>
+        <div class="row2">
+          <label class="field">
+            <span class="label">권리가액 <small>(관리처분인가 시 평가액)</small></span>
+            <div class="input-wrap"><input id="rightsValue" class="money" inputmode="numeric" value="900,000,000"><span class="unit">원</span></div>
+            <span class="hint" data-for="rightsValue"></span>
+          </label>
+          <label class="field">
+            <span class="label">추가분담금 <small>(납부 청산금)</small></span>
+            <div class="input-wrap"><input id="contribution" class="money" inputmode="numeric" value="200,000,000"><span class="unit">원</span></div>
+            <span class="hint" data-for="contribution"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 3. 거주 -->
+      <h2><span class="num">3</span>실거주 기간</h2>
+      <div data-show="recon:yes" class="row2">
+        <label class="field">
+          <span class="label">구축(재건축 전) 실거주</span>
+          <div class="input-wrap"><input id="resOld" inputmode="decimal" value="5"><span class="unit">년</span></div>
+        </label>
+        <label class="field">
+          <span class="label">신축(입주 후) 실거주</span>
+          <div class="input-wrap"><input id="resNew" inputmode="decimal" value="3"><span class="unit">년</span></div>
+        </label>
+      </div>
+      <div data-show="recon:no">
+        <label class="field">
+          <span class="label">실거주 기간</span>
+          <div class="input-wrap"><input id="res" inputmode="decimal" value="5"><span class="unit">년</span></div>
+        </label>
+      </div>
+      <label class="check"><input type="checkbox" id="keepLiving" checked> 지금 살고 있고, 팔 때까지 계속 거주해요 <small>(거주기간이 양도일까지 늘어남)</small></label>
+
+      <!-- 4. 비용 -->
+      <h2><span class="num">4</span>매매 비용 <small class="h-sub">(필요경비)</small></h2>
+      <div class="row2">
+        <label class="field">
+          <span class="label">취득 시 비용 <small>(취득세·중개수수료·법무사 등)</small></span>
+          <div class="input-wrap"><input id="acqCost" class="money" inputmode="numeric" value="20,000,000"><span class="unit">원</span></div>
+          <span class="hint" data-for="acqCost"></span>
+        </label>
+        <label class="field">
+          <span class="label">양도 시 비용 <small>(중개수수료 등)</small></span>
+          <div class="input-wrap"><input id="saleCost" class="money" inputmode="numeric" value="20,000,000"><span class="unit">원</span></div>
+          <span class="hint" data-for="saleCost"></span>
+        </label>
+      </div>
+      <div data-show="recon:yes">
+        <label class="field">
+          <span class="label">신축 관련 비용 <small>(신축 취득세 등)</small></span>
+          <div class="input-wrap"><input id="newCost" class="money" inputmode="numeric" value="7,000,000"><span class="unit">원</span></div>
+          <span class="hint" data-for="newCost"></span>
+        </label>
+      </div>
+
+      <!-- 5. 고령자 감면 -->
+      <h2><span class="num">5</span>고령자 감면 <small class="h-sub">(정부안 한시 특례)</small></h2>
+      <label class="check"><input type="checkbox" id="elderly"> 수도권 주택을 팔고 비수도권으로 이주하는 고령자 감면을 검토할게요</label>
+      <div data-show="elderly" class="sub-fields">
+        <label class="field">
+          <span class="label">생년월</span>
+          <div class="input-wrap"><input id="birthYm" type="month" value="1960-05"></div>
+        </label>
+        <label class="check"><input type="checkbox" id="metro" checked> 파는 주택이 수도권에 있어요</label>
+        <label class="check"><input type="checkbox" id="moveOut" checked> 판 뒤 6개월 안에 비수도권으로 이주해요 (본인·배우자)</label>
+        <p class="mini">요건: 양도일 기준 만 65세 이상 1주택자, 5년 이상 거주 + 양도 직전 2년 계속 거주. 2027년 50%(한도 5억), 2028년 30%(한도 3억). 5년 안에 수도권으로 돌아오면 추징돼요.</p>
+      </div>
+
+      <p class="error" id="error" role="alert"></p>
+    </form>
+
+    <!-- 결과 -->
+    <section class="results" id="results" aria-live="polite">
+      <div class="year-cards" id="yearCards"></div>
+      <div class="card">
+        <h2>계산 내역</h2>
+        <div class="table-wrap"><table id="detail"></table></div>
+      </div>
+      <div class="card" id="notesCard">
+        <h2>연도별 적용 내용</h2>
+        <div id="notes" class="notes"></div>
+      </div>
+      <details class="card rules">
+        <summary>계산에 쓴 규칙 보기</summary>
+        <ul>
+          <li><b>재건축 양도차익</b>: 관리처분 전 차익(권리가액 − 원구입가 − 취득비용)과 관리처분 후 차익(양도가 − 권리가액 − 추가분담금 − 양도·신축 비용)을 나눠, 후 차익을 권리가액 : 추가분담금 비율로 <b>기존건물분</b>과 <b>청산금 납부분</b>에 배분해요.</li>
+          <li><b>보유기간</b>: 기존건물분은 원래 구입일부터, 청산금 납부분은 관리처분인가일부터 양도일까지. 거주기간은 기존건물분 = 구축+신축, 청산금 납부분 = 신축.</li>
+          <li><b>1세대 1주택</b>: 보유 2년 이상(취득 당시 조정대상지역이면 거주 2년 이상)이면 12억원까지 비과세, 넘는 부분만 과세.</li>
+          <li><b>장기보유특별공제 (1세대 1주택, 보유 3년·거주 2년 이상)</b>
+            <table class="mini-table">
+              <tr><th></th><th>보유</th><th>거주</th><th>한도</th></tr>
+              <tr><th>2027년</th><td>연 4% (최대 40%)</td><td>연 4% (최대 40%)</td><td>없음</td></tr>
+              <tr><th>2028년</th><td>연 2% (최대 20%)</td><td>연 6% (최대 60%)</td><td>20억원</td></tr>
+              <tr><th>2029년~</th><td>폐지</td><td>연 8% (최대 80%)</td><td>10억원</td></tr>
+            </table>
+            그 밖의 경우: 보유 3년 이상 연 2% (최대 30%). 조정대상지역 다주택 중과 대상은 공제 없음.</li>
+          <li><b>기본공제</b>: 연 250만원. 10년 이상 거주 + 양도가 30억원 이하 1세대 1주택은 2,500만원 (정부안).</li>
+          <li><b>세율</b>: 기본세율 6~45%. 보유 1년 미만 70%, 2년 미만 60%. 조정대상지역 다주택 중과 2주택 +5/+10/+20%p, 3주택 이상 +10/+15/+30%p (2027/2028/2029).</li>
+          <li><b>지방소득세</b>: 양도소득세(감면 후)의 10%.</li>
+        </ul>
+      </details>
+      <p class="disclaimer">
+        2026년 8월 정부 세제개편안을 언론·세무 자료로 확인해 반영한 <b>참고용</b> 계산이에요. 2026년 12월 국회를 통과한 법률은 정부안과 다를 수 있어요(예: 고령자 감면 연령 60세 하향 보도). 감면세액의 농어촌특별세, 일시적 2주택·상속주택 등 특례, 분양권·입주권 상태 양도는 반영하지 않았어요. 실제 신고 전에는 세무사나 홈택스로 확인하세요.
+      </p>
+    </section>
+  </main>
+  <script src="tax.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js"));
+    }
+  </script>
+</body>
+</html>
