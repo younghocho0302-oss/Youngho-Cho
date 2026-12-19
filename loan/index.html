@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대출 상환 계산기</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <h1>대출 상환 계산기</h1>
+
+    <form id="form" class="card form" novalidate>
+      <label class="field">
+        <span class="label">대출 원금</span>
+        <div class="input-wrap">
+          <input id="principal" inputmode="numeric" autocomplete="off" value="100,000,000">
+          <span class="unit">원</span>
+        </div>
+        <span class="hint" id="principal-hint"></span>
+      </label>
+
+      <label class="field">
+        <span class="label">연 이자율</span>
+        <div class="input-wrap">
+          <input id="rate" inputmode="decimal" autocomplete="off" value="4.5">
+          <span class="unit">%</span>
+        </div>
+      </label>
+
+      <div class="field">
+        <span class="label" id="term-label">상환 기간</span>
+        <div class="input-wrap">
+          <input id="term" inputmode="numeric" autocomplete="off" value="30" aria-labelledby="term-label">
+          <select id="term-unit" aria-label="기간 단위">
+            <option value="years" selected>년</option>
+            <option value="months">개월</option>
+          </select>
+        </div>
+      </div>
+
+      <fieldset class="field methods">
+        <legend class="label">상환 방식</legend>
+        <label class="method">
+          <input type="radio" name="method" value="amortizing" checked>
+          <span><strong>원리금 균등 상환</strong><small>매달 같은 금액(원금+이자)을 납부</small></span>
+        </label>
+        <label class="method">
+          <input type="radio" name="method" value="interestOnly">
+          <span><strong>만기 일시 상환</strong><small>매달 이자만 내고 만기에 원금 상환</small></span>
+        </label>
+      </fieldset>
+
+      <p class="error" id="error" role="alert"></p>
+    </form>
+
+    <section class="card summary" id="summary" aria-live="polite">
+      <div class="stat main">
+        <span class="stat-label" id="monthly-label">월 납입금</span>
+        <span class="stat-value" id="monthly">-</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">총 이자</span>
+        <span class="stat-value" id="total-interest">-</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">총 상환액</span>
+        <span class="stat-value" id="total-payment">-</span>
+      </div>
+      <p class="note" id="note"></p>
+    </section>
+
+    <section class="card compare">
+      <h2>두 방식 비교</h2>
+      <table>
+        <thead>
+          <tr><th></th><th>원리금 균등</th><th>만기 일시</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>월 납입금</th><td id="c-a-monthly">-</td><td id="c-i-monthly">-</td></tr>
+          <tr><th>마지막 회차</th><td id="c-a-last">-</td><td id="c-i-last">-</td></tr>
+          <tr><th>총 이자</th><td id="c-a-interest">-</td><td id="c-i-interest">-</td></tr>
+        </tbody>
+      </table>
+      <p class="note" id="compare-note"></p>
+    </section>
+
+    <section class="card schedule">
+      <div class="schedule-head">
+        <h2>상환 스케줄</h2>
+        <button type="button" id="csv">CSV 다운로드</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>회차</th><th>납입금</th><th>원금</th><th>이자</th><th>잔액</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="disclaimer">원 단위로 반올림한 참고용 계산이며, 실제 금액은 금융기관의 계산 방식(일할 계산, 수수료 등)에 따라 다를 수 있습니다.</p>
+  </main>
+  <script src="loan.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
