@@ -38,15 +38,28 @@
           <label><input type="radio" name="oneHouse" value="no"><span>아니요, 다주택</span></label>
         </div>
       </fieldset>
-      <div data-show="oneHouse:yes">
-        <label class="check"><input type="checkbox" id="adjAtAcq"> 취득 당시 조정대상지역이었어요 <small>(비과세에 거주 2년 필요)</small></label>
-      </div>
       <div data-show="oneHouse:no" class="sub-fields">
         <label class="field">
           <span class="label">보유 주택 수</span>
           <div class="input-wrap"><select id="houses"><option value="2">2주택</option><option value="3">3주택 이상</option></select></div>
         </label>
         <label class="check"><input type="checkbox" id="adjAtSale" checked> 팔 때 조정대상지역이에요 <small>(중과 대상)</small></label>
+        <label class="field">
+          <span class="label">중과 배제 사유</span>
+          <div class="input-wrap"><select id="exclusion">
+            <option value="none">해당 없음</option>
+            <option value="temp2">일시적 2주택 (신규 주택 취득 후 3년 안에 종전 주택 양도)</option>
+            <option value="local">지방 저가주택 (수도권·광역시·세종 밖, 기준시가 3억원 이하)</option>
+            <option value="rental">장기임대주택 (요건을 갖춘 등록 임대주택)</option>
+            <option value="inherit">상속주택 (상속일부터 5년 안에 양도)</option>
+            <option value="contract">조정대상지역 지정 공고 전 매매계약·계약금 지급</option>
+            <option value="other">그 밖의 배제 사유 (시행령 제167조의3·10·11)</option>
+          </select></div>
+          <span class="hint" id="exclHint">다른 주택이 주택 수에서 빠지는 경우(지방 저가주택 등)는 보유 주택 수를 줄여서 입력하세요.</span>
+        </label>
+      </div>
+      <div data-show="effOne:yes">
+        <label class="check"><input type="checkbox" id="adjAtAcq"> 취득 당시 조정대상지역이었어요 <small>(비과세에 거주 2년 필요)</small></label>
       </div>
 
       <!-- 2. 취득·재건축 -->
@@ -173,11 +186,12 @@
             그 밖의 경우: 보유 3년 이상 연 2% (최대 30%). 조정대상지역 다주택 중과 대상은 공제 없음.</li>
           <li><b>기본공제</b>: 연 250만원. 10년 이상 거주 + 양도가 30억원 이하 1세대 1주택은 2,500만원 (정부안).</li>
           <li><b>세율</b>: 기본세율 6~45%. 보유 1년 미만 70%, 2년 미만 60%. 조정대상지역 다주택 중과 2주택 +5/+10/+20%p, 3주택 이상 +10/+15/+30%p (2027/2028/2029).</li>
+          <li><b>중과 배제</b>: 지방 저가주택, 장기임대주택, 상속주택(5년 내), 지정 공고 전 계약 등은 기본세율과 일반 장특(표1). 일시적 2주택(3년 내 종전 주택 양도)은 1세대 1주택으로 계산. 요건 충족 여부는 직접 확인해서 선택하세요.</li>
           <li><b>지방소득세</b>: 양도소득세(감면 후)의 10%.</li>
         </ul>
       </details>
       <p class="disclaimer">
-        2026년 8월 정부 세제개편안을 언론·세무 자료로 확인해 반영한 <b>참고용</b> 계산이에요. 2026년 12월 국회를 통과한 법률은 정부안과 다를 수 있어요(예: 고령자 감면 연령 60세 하향 보도). 감면세액의 농어촌특별세, 일시적 2주택·상속주택 등 특례, 분양권·입주권 상태 양도는 반영하지 않았어요. 실제 신고 전에는 세무사나 홈택스로 확인하세요.
+        2026년 8월 정부 세제개편안을 언론·세무 자료로 확인해 반영한 <b>참고용</b> 계산이에요. 2026년 12월 국회를 통과한 법률은 정부안과 다를 수 있어요(예: 고령자 감면 연령 60세 하향 보도). 감면세액의 농어촌특별세, 중과 배제 사유의 세부 요건 판정, 분양권·입주권 상태 양도는 반영하지 않았어요. 실제 신고 전에는 세무사나 홈택스로 확인하세요.
       </p>
     </section>
   </main>
