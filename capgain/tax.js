@@ -79,13 +79,29 @@ function lthdRate({ year, holdYears, resYears, oneHouse, heavy }) {
  * input:
  *   salePrice, saleMonth(1~12), oneHouse, adjAtAcq(취득 당시 조정대상지역),
  *   houses(2|3, 다주택일 때), adjAtSale(양도 시 조정대상지역),
+ *   exclusion(다주택 중과 배제 사유: EXCLUSIONS의 키, 없으면 "none"),
  *   recon(재건축 여부),
  *   acqPrice, acqYm("YYYY-MM"), acqCost(취득세·중개수수료 등), saleCost(양도 시 중개수수료 등),
  *   [재건축] rightsValue(권리가액), contribution(추가분담금), approvalYm(관리처분인가 연월), newCost(신축 취득세 등)
  *   resOld, resNew (재건축: 구축·신축 실거주 년수) | res (일반: 실거주 년수), asOfYm(거주 년수 기준 시점),
  *   keepLiving(양도 시까지 계속 거주), birthYm, metro(수도권 주택), moveOut(비수도권 이주 예정)
  */
+// 다주택 중과 배제 사유 (소득세법 시행령 제167조의3·제167조의10·제167조의11 요약)
+const EXCLUSIONS = {
+  none: "해당 없음",
+  temp2: "일시적 2주택",
+  local: "지방 저가주택",
+  rental: "장기임대주택",
+  inherit: "상속주택",
+  contract: "지정 공고 전 계약",
+  other: "그 밖의 배제 사유",
+};
+
 function calcYear(input, year) {
+  const excl = EXCLUSIONS[input.exclusion] ? input.exclusion : "none";
+  // 일시적 2주택 특례: 1세대 1주택으로 보고 비과세·장특(표2)을 적용
+  const temp2 = !input.oneHouse && excl === "temp2" && input.houses === 2;
+  const oneHouse = input.oneHouse || temp2;
   const saleYm = `${year}-${String(input.saleMonth).padStart(2, "0")}`;
   const notes = [];
 
@@ -116,8 +132,9 @@ function calcYear(input, year) {
   const totalGain = parts.reduce((s, p) => s + p.gain, 0);
 
   // 2) 1세대 1주택 비과세 / 고가주택
-  const exemptOk = input.oneHouse && holdTotal >= 2 && (!input.adjAtAcq || resTotal >= 2);
-  if (input.oneHouse && !exemptOk) {
+  if (temp2) notes.push("일시적 2주택 특례: 1세대 1주택으로 보고 계산했어요 (신규 주택 취득 후 3년 안에 종전 주택 양도).");
+  const exemptOk = oneHouse && holdTotal >= 2 && (!input.adjAtAcq || resTotal >= 2);
+  if (oneHouse && !exemptOk) {
     notes.push(holdTotal < 2 ? "보유 2년 미만이라 1세대 1주택 비과세를 받을 수 없어요."
       : "취득 당시 조정대상지역 주택은 거주 2년 이상이어야 비과세를 받을 수 있어요.");
   }
@@ -132,7 +149,10 @@ function calcYear(input, year) {
   }
 
   // 3) 장기보유특별공제
-  const heavy = !input.oneHouse && input.adjAtSale && input.houses >= 2;
+  const multi = !oneHouse && input.houses >= 2;
+  const excluded = multi && input.adjAtSale && excl !== "none" && excl !== "temp2";
+  const heavy = multi && input.adjAtSale && !excluded;
+  if (excluded) notes.push(`중과 배제(${EXCLUSIONS[excl]}): 기본세율과 일반 장기보유특별공제(표1)를 적용했어요.`);
   let deduction = 0;
   for (const p of parts) {
     p.taxable = p.gain * factor;
@@ -175,7 +195,7 @@ function calcYear(input, year) {
     const why = [];
     if (r.rate === 0) why.push("2029년부터는 감면 기간이 끝나요");
     if (age < 65) why.push(`양도 시 만 ${age}세 (만 65세 이상 필요)`);
-    if (!input.oneHouse) why.push("1주택자만 해당");
+    if (!oneHouse) why.push("1주택자만 해당");
     if (!input.metro) why.push("수도권 주택만 해당");
     if (!input.moveOut) why.push("양도 후 6개월 안에 비수도권 이주 필요");
     if (resTotal < 5) why.push("5년 이상 거주 필요");
@@ -206,5 +226,5 @@ function calcAll(input, years = [2027, 2028, 2029]) {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { calcYear, calcAll, basicTax, lthdRate, RULES };
+  module.exports = { calcYear, calcAll, basicTax, lthdRate, RULES, EXCLUSIONS };
 }

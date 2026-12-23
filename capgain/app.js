@@ -50,7 +50,9 @@ const radio = name => document.querySelector(`input[name="${name}"]:checked`).va
 
 // 조건에 따라 입력 항목 보이기/숨기기
 function toggleSections() {
-  const state = { oneHouse: radio("oneHouse"), recon: radio("recon"), elderly: $("elderly").checked };
+  const oneHouse = radio("oneHouse");
+  const temp2 = !oneHouse && $("exclusion").value === "temp2" && $("houses").value === "2";
+  const state = { oneHouse, effOne: oneHouse || temp2, recon: radio("recon"), elderly: $("elderly").checked };
   document.querySelectorAll("[data-show]").forEach(el => {
     const [key, val] = el.dataset.show.split(":");
     el.hidden = val === undefined ? !state[key] : state[key] !== (val === "yes");
@@ -73,6 +75,7 @@ function readInput() {
     adjAtAcq: $("adjAtAcq").checked,
     houses: Number($("houses").value),
     adjAtSale: $("adjAtSale").checked,
+    exclusion: $("exclusion").value,
     recon,
     acqPrice: money("acqPrice"),
     acqYm: $("acqYm").value,
@@ -105,6 +108,8 @@ function readInput() {
   } else {
     need(Number.isFinite(input.res) && input.res >= 0 && input.res <= 80, "res", "실거주 년수를 확인하세요.");
   }
+  if (!input.oneHouse && input.exclusion === "temp2")
+    need(input.houses === 2, "exclusion", "일시적 2주택 특례는 2주택일 때만 선택할 수 있어요.");
   if (input.elderly) need(/^\d{4}-\d{2}$/.test(input.birthYm), "birthYm", "생년월을 입력하세요.");
 
   document.querySelectorAll(".input-wrap").forEach(w => w.classList.remove("invalid"));
