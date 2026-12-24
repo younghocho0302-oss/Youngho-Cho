@@ -149,3 +149,10 @@ tr.grand th, tr.grand td { font-weight: 700; color: var(--accent); font-size: 1r
 .year .opt .v { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.5px; }
 .year .opt .s { font-size: 0.8rem; color: var(--muted); }
 @media (max-width: 560px) { .seg3 span { padding: 11px 4px; font-size: 0.88rem; } }
+.lookup { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.lookup-btn {
+  flex-shrink: 0; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--accent);
+  color: var(--accent); background: #fff; text-decoration: none; font-weight: 600; font-size: 0.9rem;
+}
+.lookup-btn:hover { background: var(--accent-soft); }
+.lookup .mini { flex: 1; min-width: 200px; }

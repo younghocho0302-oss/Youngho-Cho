@@ -57,6 +57,9 @@ function syncHouses() {
     el.innerHTML = `<span class="idx">${i + 1}</span><div class="body">
       <div class="row2">${moneyField("p25", "2025년 공시가격", d.p25)}${moneyField("p26", "2026년 공시가격", d.p26)}</div>
       <div class="row2">${moneyField("paid25", "2025년 재산세 납부", d.paid25)}${moneyField("paid26", "2026년 재산세 납부", d.paid26)}</div>
+      <div class="lookup">
+        <a class="lookup-btn" href="https://www.realtyprice.kr/" target="_blank" rel="noopener">공시가격 조회 ↗</a>
+      </div>
       <label class="check"><input type="checkbox" class="urban" checked> 도시지역 <small>(도시지역분 0.14%)</small></label>
     </div><span></span>`;
     el.querySelectorAll("input.money").forEach(moneyInput);
