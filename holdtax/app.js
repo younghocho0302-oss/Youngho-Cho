@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
 const digitsOnly = s => s.replace(/[^0-9]/g, "");
-const YEARS = [2027, 2028];
+const YEARS = [2026, 2027, 2028];
 
 function koreanAmount(n) {
   if (!n) return "";
@@ -131,8 +131,8 @@ function render() {
   $("yearCards").innerHTML = out.years.map(r => {
     const min = Math.min(...keys.map(k => r[k].total));
     return `<div class="year">
-      <div class="y">${r.year}년 보유세</div>
-      <div class="when">${r.year}년 6월 1일 기준</div>
+      <div class="y">${r.year}년 보유세${r.year === 2026 ? " <small>(현행법)</small>" : ""}</div>
+      <div class="when">${r.year}년 6월 1일 기준${r.year === 2026 ? " · 올해 고지분" : " · 예상"}</div>
       <div class="pair">${keys.map(k => {
         const x = r[k], best = keys.length > 1 && x.total === min && r.single.total !== r.split.total;
         return `<div class="opt${best ? " best" : ""}">
@@ -159,8 +159,11 @@ function render() {
     const p = y => out.props[y][i];
     row(`${tag}공시가격`, c => won(p(c.r.year).price));
     row(`· 과세표준 (×${Math.round(p(2027).fmv * 100)}%)`, c => won(p(c.r.year).base), "sub");
-    row(`· 재산세${p(2027).useSpecial ? " (특례세율)" : ""}`, c => won(p(c.r.year).tax) + (p(c.r.year).capped ? " *" : ""), "sub");
-    row(`· 납부 추이 2025 → 2026`, () => (h.paid25 || h.paid26 ? `${h.paid25 ? won(h.paid25) : "-"} → ${h.paid26 ? won(h.paid26) : "-"}` : "-"), "sub");
+    row(`· 재산세${p(2026).useSpecial ? " (특례세율)" : ""}`, c => {
+      const x = p(c.r.year);
+      return won(x.tax) + (x.capped ? " *" : "") + (x.paid ? `<br><small>납부액 (계산값 ${won(x.calcTax)})</small>` : "");
+    }, "sub");
+    row(`· 직전 연도 재산세`, c => (c.r.year !== 2026 ? "-" : out.props[2025][i].paid ? won(h.paid25) + " (2025 납부)" : won(out.props[2025][i].tax) + " (2025 계산)"), "sub");
   });
   row("도시지역분", c => won(out.props[c.r.year].reduce((a, x) => a + x.urban, 0)));
   row("지방교육세", c => won(out.props[c.r.year].reduce((a, x) => a + x.edu, 0)));
@@ -192,9 +195,12 @@ function render() {
   $("notes").innerHTML = out.years.map(r => {
     const s = r.single.people[0];
     const items = [];
-    if (out.oneHouse && s.priceSum) items.push(`기준일 나이 만 ${s.age}세 · 보유 ${s.hold}년${input.live ? ` · 거주 ${s.res}년` : ""}`);
+    if (out.oneHouse && s.base > 0) items.push(`기준일 나이 만 ${s.age}세 · 보유 ${s.hold}년${input.live ? ` · 거주 ${s.res}년` : ""}`);
+    if (r.year === 2026) items.push(`현행법: 종부세 공제 ${out.oneHouse ? "1세대 1주택 12억원" : "9억원"}, 공정시장가액비율 60%, 세율 ${n >= 3 ? "3주택 이상 0.5~5.0%" : "0.5~2.7%"}${out.oneHouse ? ", 세액공제는 고령자 + 보유기간(한도 없음)" : ""}`);
+    if (r.year === 2026 && input.houses.some(h => h.paid26 > 0)) items.push("재산세는 입력한 2026년 납부액을 썼어요. 표의 계산값과 다르면 세부담 상한이나 지자체 감면 등이 적용된 거예요.");
+    if (r.year === 2026) items.push("종부세 세부담 상한은 2025년 공시가격으로 계산한 2025년 세액을 기준으로 했어요.");
     if (r.year === 2028) items.push("종부세 세율: 주택 수와 무관한 단일 세율(0.5~5.0%)");
-    else items.push(`종부세 세율: ${n >= 3 ? "3주택 이상" : "2주택 이하"} 세율 (6억~12억 구간 1.3%)`);
+    if (r.year === 2027) items.push(`종부세 세율: ${n >= 3 ? "3주택 이상" : "2주택 이하"} 세율 (6억~12억 구간 1.3%)`);
     if (out.props[r.year].some(x => x.capped)) items.push("* 재산세 세부담 상한으로 줄어든 금액이에요.");
     if (input.joint && out.oneHouse) items.push("1주택 공동명의는 해마다 9월에 특례(단독 납부)를 신청할 수 있어요. 세무서가 두 방식 중 적은 세액을 부과할 수 있게 바뀌었다는 보도가 있어요.");
     if (input.joint && !out.oneHouse) items.push("다주택은 단독 납부 특례가 없어요. 단독 납부 값은 전부 한 사람 명의일 때의 비교용이에요.");
