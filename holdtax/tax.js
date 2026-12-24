@@ -100,7 +100,9 @@ function jongbu(year, props, p) {
   const basic = p.one ? (p.live ? R.oneLive : R.oneAway) : R.other;
   const fmv = p.heavy ? R.fmvHeavy : R.fmv;
   const base = Math.max(0, priceSum - basic) * fmv;
-  const gross = Math.floor(progressive(base, p.n >= 3 ? R.ge3 : R.le2));
+  const table = p.n >= 3 ? R.ge3 : R.le2;
+  const gross = Math.floor(progressive(base, table));
+  const topRate = base > 0 ? table.find(([lim]) => base <= lim)[1] : 0;   // 과세표준이 속한 구간 세율 (고지서 '6. 세율')
 
   // 재산세 중복분 공제 (종부세법 시행령 제4조의3 법정 산식)
   //   공제할 재산세액 = 부과된 재산세 × (종부세 과세표준 × 재산세 공정시장가액비율 × 재산세 표준세율 0.4%)
@@ -134,7 +136,7 @@ function jongbu(year, props, p) {
     capped = true;
   }
   const rural = Math.floor(tax * RULES.ruralRate);
-  return { priceSum, propTax, stdSum: Math.floor(stdSum), creditNumer, basic, fmv, base, gross, propCredit, credit, creditRate, ageRate, longRate, longKind,
+  return { priceSum, topRate, propTax, stdSum: Math.floor(stdSum), creditNumer, basic, fmv, base, gross, propCredit, credit, creditRate, ageRate, longRate, longKind,
     creditRaw: p.one ? Math.floor(net * creditRate / 100) : 0, age, hold, res, tax, capped, rural, total: tax + rural };
 }
 

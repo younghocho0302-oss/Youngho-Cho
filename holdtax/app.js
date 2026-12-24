@@ -176,7 +176,8 @@ function render() {
   row("기본공제", each(p => won(p.basic)));
   row("공정시장가액비율", c => `${Math.round(ppl(c)[0].fmv * 100)}%`);
   row("과세표준", each(p => won(p.base)));
-  row("산출세액", each(p => won(p.gross)));
+  row("세율 (해당 구간)", each(p => (p.base > 0 ? (p.topRate * 100).toFixed(2) + "%" : "-")));
+  row("산출세액 (누진 계산)", each(p => won(p.gross)));
   row("공제할 재산세액 (ⓐ×ⓑ/ⓒ)", each(p => (p.propCredit ? "−" + won(p.propCredit) : "0")));
   row("ⓐ 해당연도 재산세액", each(p => won(Math.floor(p.propTax))), "sub");
   row("ⓑ 과세표준 표준세율 재산세", each(p => won(p.creditNumer)), "sub");
@@ -194,6 +195,32 @@ function render() {
   rows.push("</tbody>");
   $("detail").innerHTML = rows.join("");
 
+  // 종부세 세율표 (법 제9조) — 과세표준이 속한 구간 표시
+  const RJ = RULES.jb;
+  const rateCols = [
+    { title: "2026년<br><small>현행<br>2주택 이하</small>", table: RJ[2026].le2, years: n <= 2 ? [2026] : [] },
+    { title: "2027년<br><small>2주택 이하</small>", table: RJ[2027].le2, years: n <= 2 ? [2027] : [] },
+    { title: "2028년~<br><small>2027년<br>3주택 이상</small>", table: RJ[2028].le2, years: n >= 3 ? [2027, 2028] : [2028] },
+  ];
+  const man = v => {
+    const e = Math.floor(v / 1e8), m = Math.round((v % 1e8) / 1e4);
+    return (e ? `${e}억` : "") + (m ? `${m.toLocaleString()}만` : "");
+  };
+  const limits = RJ[2026].le2.map(([lim]) => lim);
+  const label = (i) => {
+    const lo = i ? limits[i - 1] / 1e8 : 0, hi = limits[i] / 1e8;
+    return i === 0 ? `${hi}억 이하` : hi === Infinity ? `${lo}억 초과` : `${lo}억~${hi}억`;
+  };
+  const baseOf = y => (out.years.find(r => r.year === y) || {}).single?.people[0].base || 0;
+  const bandOf = b => (b > 0 ? limits.findIndex(l => b <= l) : -1);
+  $("rateTable").innerHTML = `<thead><tr><th>과세표준</th>${rateCols.map(c => `<th>${c.title}</th>`).join("")}</tr></thead><tbody>` +
+    limits.map((_, i) => `<tr><th>${label(i)}</th>${rateCols.map(c => {
+      const start = i ? progressive(limits[i - 1], c.table) : 0;
+      const rate = (c.table[i][1] * 100).toFixed(1) + "%";
+      const hits = c.years.filter(y => bandOf(baseOf(y)) === i);
+      return `<td class="${hits.length ? "hit" : ""}"><b>${rate}</b>${i ? `<br><small>${man(start)} +</small>` : ""}${hits.map(y => `<br><span class="tag">${y} 내 구간</span>`).join("")}</td>`;
+    }).join("")}</tr>`).join("") + "</tbody>";
+
   // 연도별 적용 내용
   $("notes").innerHTML = out.years.map(r => {
     const s = r.single.people[0];
@@ -203,7 +230,7 @@ function render() {
     if (r.year === 2026 && input.houses.some(h => h.paid26 > 0)) items.push("재산세는 입력한 2026년 납부액을 썼어요. 표의 계산값과 다르면 세부담 상한이나 지자체 감면 등이 적용된 거예요.");
     if (r.year === 2026) items.push("종부세 세부담 상한은 2025년 공시가격으로 계산한 2025년 세액을 기준으로 했어요.");
     if (r.year === 2028) items.push("종부세 세율: 주택 수와 무관한 단일 세율(0.5~5.0%)");
-    if (r.year === 2027) items.push(`종부세 세율: ${n >= 3 ? "3주택 이상" : "2주택 이하"} 세율 (6억~12억 구간 1.3%)`);
+    if (r.year === 2027) items.push(`종부세 세율(${n >= 3 ? "3주택 이상" : "2주택 이하"}): 과세표준 3억 0.5% · 6억 0.7% · 12억 1.3% · 25억 ${n >= 3 ? "2.0" : "1.5"}% · 50억 ${n >= 3 ? "3.0" : "2.0"}% · 94억 ${n >= 3 ? "4.0" : "2.7"}% · 초과 ${n >= 3 ? "5.0" : "3.5"}% (구간별 누진)`);
     if (out.props[r.year].some(x => x.capped)) items.push("* 재산세 세부담 상한으로 줄어든 금액이에요.");
     if (input.joint && out.oneHouse) items.push("1주택 공동명의는 해마다 9월에 특례(단독 납부)를 신청할 수 있어요. 세무서가 두 방식 중 적은 세액을 부과할 수 있게 바뀌었다는 보도가 있어요.");
     if (input.joint && !out.oneHouse) items.push("다주택은 단독 납부 특례가 없어요. 단독 납부 값은 전부 한 사람 명의일 때의 비교용이에요.");
