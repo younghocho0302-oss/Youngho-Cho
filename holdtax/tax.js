@@ -1,4 +1,4 @@
-// 주택 보유세(재산세 + 종합부동산세) 계산 로직 — 2027·2028년분, 단독 납부 vs 각자 납부
+// 주택 보유세(재산세 + 종합부동산세) 계산 로직 — 2026년분(현행법)과 2027·2028년분, 단독 납부 vs 각자 납부
 // 2026.12.2 국회 통과 종부세 개정과 2026 지방세제 개편안을 언론·세무 자료로 확인해 반영한 참고용 계산입니다.
 
 const EOK = 1e8;
@@ -15,6 +15,7 @@ const JB_UNIFIED = [[3 * EOK, 0.005], [6 * EOK, 0.007], [12 * EOK, 0.013], [25 *
 const RULES = {
   // 종부세 연도별 규칙 (2026 = 현행법, 세부담 상한 계산용)
   jb: {
+    2025: { le2: JB_2026_LE2, ge3: JB_2026_GE3, fmv: 0.6, fmvHeavy: 0.6, oneLive: 12 * EOK, oneAway: 12 * EOK, other: 9 * EOK, creditCap: Infinity, resCredit: false },
     2026: { le2: JB_2026_LE2, ge3: JB_2026_GE3, fmv: 0.6, fmvHeavy: 0.6, oneLive: 12 * EOK, oneAway: 12 * EOK, other: 9 * EOK, creditCap: Infinity, resCredit: false },
     2027: { le2: JB_2027_LE2, ge3: JB_UNIFIED, fmv: 0.7, fmvHeavy: 0.7, oneLive: 14 * EOK, oneAway: 12 * EOK, other: 9 * EOK, creditCap: 800 * MAN, resCredit: "transition" },
     2028: { le2: JB_UNIFIED, ge3: JB_UNIFIED, fmv: 0.7, fmvHeavy: 0.8, oneLive: 14 * EOK, oneAway: 12 * EOK, other: 9 * EOK, creditCap: 600 * MAN, resCredit: "only" },
@@ -66,9 +67,10 @@ function propertyYear(input, year, prevTaxes) {
   const one = input.oneHouse;
   return input.houses.map((h, i) => {
     const price = priceFor(h, year, input);
-    const fmv = propFmv(price, one, input.special);
+    const special = year <= 2026 || input.special;   // 2026년까지는 특례가 확정돼 있음
+    const fmv = propFmv(price, one, special);
     const base = Math.round(price * fmv);
-    const useSpecial = one && input.special && price <= 9 * EOK;
+    const useSpecial = one && special && price <= 9 * EOK;
     let tax = Math.floor(progressive(base, useSpecial ? PROP_ONE : PROP_STD));
     const std = progressive(base, PROP_STD);
     let capped = false;
@@ -79,7 +81,7 @@ function propertyYear(input, year, prevTaxes) {
     }
     const urban = h.urban ? Math.floor(base * RULES.urbanRate) : 0;
     const edu = Math.floor(tax * RULES.eduRate);
-    return { price, fmv, base, useSpecial, tax, std, urban, edu, capped, total: tax + urban + edu };
+    return { price, fmv, base, useSpecial, tax, calcTax: tax, std, urban, edu, capped, paid: false, total: tax + urban + edu };
   });
 }
 
@@ -139,22 +141,31 @@ function jongbu(year, props, p) {
  *   oneHouse (1세대 1주택, 1채일 때), live, adj (조정대상지역 주택 포함),
  *   birthYm, acqYm, resYm, special (재산세 1주택 특례 지속 가정), propCap (재산세 세부담 상한 적용),
  *   joint (부부 공동명의), share (본인 지분 %, 공동명의일 때)
- * 반환: years = [2027, 2028] 각각 { single, split(공동명의일 때) }
+ * 반환: years = [2026, 2027, 2028] 각각 { single, split(공동명의일 때) }. 2026년은 현행법
  */
-function calcAll(input, years = [2027, 2028]) {
+function calcAll(input, years = [2026, 2027, 2028]) {
   const n = input.houses.length;
   const one = input.oneHouse && n === 1;
   input = { ...input, oneHouse: one };
   const heavyMulti = !one && (n >= 3 || (n === 2 && input.adj));
 
-  // 재산세: 2026년은 납부액(있으면) 기준, 이후 연도는 직전 연도 대비 상한 적용
-  const props26 = propertyYear(input, 2026, null);
-  const paid26 = input.houses.map((h, i) => (h.paid26 > 0 ? h.paid26 : props26[i].tax));
-  props26.forEach((x, i) => (x.tax = paid26[i]));
-  const propsBy = { 2026: props26 };
-  let prevTaxes = paid26;
-  for (const y of years) {
-    propsBy[y] = propertyYear(input, y, input.houses.map((h, i) => (h.paid26 > 0 || y > 2027 ? prevTaxes[i] : 0)));
+  // 재산세: 2025·2026년은 납부액을 넣었으면 그 값, 아니면 계산값. 이후 연도는 직전 연도 대비 상한 적용
+  const usePaid = (list, key) => list.forEach((x, i) => {
+    const paid = input.houses[i][key];
+    if (paid > 0) {
+      x.tax = paid; x.paid = true; x.capped = false;
+      x.edu = Math.floor(paid * RULES.eduRate);
+      x.total = x.tax + x.urban + x.edu;
+    }
+  });
+  const props25 = propertyYear(input, 2025, null);
+  usePaid(props25, "paid25");
+  const props26 = propertyYear(input, 2026, input.houses.map((h, i) => (h.paid25 > 0 ? props25[i].tax : 0)));
+  usePaid(props26, "paid26");
+  const propsBy = { 2025: props25, 2026: props26 };
+  let prevTaxes = props26.map(x => x.tax);
+  for (const y of years.filter(y => y > 2026)) {
+    propsBy[y] = propertyYear(input, y, prevTaxes);
     prevTaxes = propsBy[y].map(x => x.tax);
   }
 
@@ -177,9 +188,9 @@ function calcAll(input, years = [2027, 2028]) {
   const out = { props: propsBy, years: [] };
   const prev = {};
   for (const key of Object.keys(scenarios)) {
-    // 2026년(현행법) 종부세 — 다음 연도 세부담 상한 기준
+    // 2025년 종부세(현행법) — 2026년 세부담 상한 기준
     prev[key] = scenarios[key].map(p => {
-      const j = jongbu(2026, props26, { ...p, heavy: false, prevTotal: 0 });
+      const j = jongbu(2025, props25, { ...p, prevTotal: 0 });
       return j.propTax + j.tax;
     });
   }

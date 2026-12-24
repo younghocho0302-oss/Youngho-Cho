@@ -19,7 +19,7 @@ body {
 }
 
 .app {
-  max-width: 760px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 32px 16px 48px;
   display: grid;
@@ -79,7 +79,7 @@ small { font-weight: 400; color: var(--muted); font-size: 0.82rem; }
 
 /* 결과 */
 .results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-.year-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.year-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .year {
   position: relative; background: var(--card); border-radius: 16px; padding: 18px 16px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06); border: 2px solid transparent;
@@ -107,7 +107,7 @@ tr.sub td { font-size: 0.86rem; color: var(--muted); }
 tr.strong th, tr.strong td { font-weight: 700; color: var(--text); }
 tr.grand th, tr.grand td { font-weight: 700; color: var(--accent); font-size: 1rem; border-bottom: none; }
 
-.notes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 8px; }
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
 .notes h3 { font-size: 0.95rem; margin-bottom: 4px; }
 .notes ul { padding-left: 18px; font-size: 0.86rem; display: grid; gap: 4px; }
 
@@ -118,6 +118,7 @@ tr.grand th, tr.grand td { font-weight: 700; color: var(--accent); font-size: 1r
 
 .disclaimer { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
 
+@media (max-width: 760px) { .year-cards, .notes { grid-template-columns: 1fr; } }
 @media (max-width: 560px) {
   .row2, .notes { grid-template-columns: 1fr; }
   .year-cards { grid-template-columns: 1fr; }
