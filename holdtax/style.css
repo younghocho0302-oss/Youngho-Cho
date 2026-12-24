@@ -157,3 +157,13 @@ tr.grand th, tr.grand td { font-weight: 700; color: var(--accent); font-size: 1r
 }
 .lookup-btn:hover { background: var(--accent-soft); }
 .lookup .mini { flex: 1; min-width: 200px; }
+
+.rate-table { font-size: 0.88rem; }
+.rate-table thead th { font-size: 0.85rem; line-height: 1.3; }
+.rate-table th, .rate-table td { text-align: center; padding: 8px 1px; vertical-align: middle; }
+.rate-table tbody th { white-space: nowrap; text-align: left; }
+.rate-table td small { color: #6b7280; font-size: 0.72rem; }
+.rate-table tbody th { font-size: 0.8rem; }
+.rate-table .tag { font-size: 0.66rem !important; padding: 1px 4px !important; }
+.rate-table td.hit { background: #eef2ff; font-weight: 600; }
+.rate-table .tag { display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 6px; background: #4f46e5; color: #fff; font-size: 0.72rem; font-weight: 600; }

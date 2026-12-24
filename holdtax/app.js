@@ -195,6 +195,32 @@ function render() {
   rows.push("</tbody>");
   $("detail").innerHTML = rows.join("");
 
+  // 종부세 세율표 (법 제9조) — 과세표준이 속한 구간 표시
+  const RJ = RULES.jb;
+  const rateCols = [
+    { title: "2026년<br><small>현행<br>2주택 이하</small>", table: RJ[2026].le2, years: n <= 2 ? [2026] : [] },
+    { title: "2027년<br><small>2주택 이하</small>", table: RJ[2027].le2, years: n <= 2 ? [2027] : [] },
+    { title: "2028년~<br><small>2027년<br>3주택 이상</small>", table: RJ[2028].le2, years: n >= 3 ? [2027, 2028] : [2028] },
+  ];
+  const man = v => {
+    const e = Math.floor(v / 1e8), m = Math.round((v % 1e8) / 1e4);
+    return (e ? `${e}억` : "") + (m ? `${m.toLocaleString()}만` : "");
+  };
+  const limits = RJ[2026].le2.map(([lim]) => lim);
+  const label = (i) => {
+    const lo = i ? limits[i - 1] / 1e8 : 0, hi = limits[i] / 1e8;
+    return i === 0 ? `${hi}억 이하` : hi === Infinity ? `${lo}억 초과` : `${lo}억~${hi}억`;
+  };
+  const baseOf = y => (out.years.find(r => r.year === y) || {}).single?.people[0].base || 0;
+  const bandOf = b => (b > 0 ? limits.findIndex(l => b <= l) : -1);
+  $("rateTable").innerHTML = `<thead><tr><th>과세표준</th>${rateCols.map(c => `<th>${c.title}</th>`).join("")}</tr></thead><tbody>` +
+    limits.map((_, i) => `<tr><th>${label(i)}</th>${rateCols.map(c => {
+      const start = i ? progressive(limits[i - 1], c.table) : 0;
+      const rate = (c.table[i][1] * 100).toFixed(1) + "%";
+      const hits = c.years.filter(y => bandOf(baseOf(y)) === i);
+      return `<td class="${hits.length ? "hit" : ""}"><b>${rate}</b>${i ? `<br><small>${man(start)} +</small>` : ""}${hits.map(y => `<br><span class="tag">${y} 내 구간</span>`).join("")}</td>`;
+    }).join("")}</tr>`).join("") + "</tbody>";
+
   // 연도별 적용 내용
   $("notes").innerHTML = out.years.map(r => {
     const s = r.single.people[0];
