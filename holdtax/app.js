@@ -177,7 +177,10 @@ function render() {
   row("공정시장가액비율", c => `${Math.round(ppl(c)[0].fmv * 100)}%`);
   row("과세표준", each(p => won(p.base)));
   row("산출세액", each(p => won(p.gross)));
-  row("재산세 중복분 공제", each(p => (p.propCredit ? "−" + won(p.propCredit) : "0")));
+  row("공제할 재산세액", each(p => (p.propCredit ? "−" + won(p.propCredit) : "0")));
+  row("· 재산세액 (부과분)", each(p => won(Math.floor(p.propTax))), "sub");
+  row("· 과세표준 표준세율 재산세액", each(p => won(p.stdSum)), "sub");
+  row("· 종부세 과표 × 재산세 비율 × 0.4%", each(p => won(p.creditNumer)), "sub");
   if (out.oneHouse) row("1세대 1주택 세액공제", c => {
     const p = ppl(c)[0];
     if (c.k !== "single") return "없음";
