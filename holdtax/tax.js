@@ -21,6 +21,7 @@ const RULES = {
     2028: { le2: JB_UNIFIED, ge3: JB_UNIFIED, fmv: 0.7, fmvHeavy: 0.8, oneLive: 14 * EOK, oneAway: 12 * EOK, other: 9 * EOK, creditCap: 600 * MAN, resCredit: "only" },
   },
   burdenCap: 1.5,      // 종부세 세부담 상한 150%
+  propTopRate: 0.004,  // 재산세 표준세율(3억 초과 구간) — 공제할 재산세액 산식의 분자
   urbanRate: 0.0014,   // 재산세 도시지역분
   eduRate: 0.2,        // 지방교육세 (재산세의 20%)
   ruralRate: 0.2,      // 농어촌특별세 (종부세의 20%)
@@ -101,11 +102,14 @@ function jongbu(year, props, p) {
   const base = Math.max(0, priceSum - basic) * fmv;
   const gross = Math.floor(progressive(base, p.n >= 3 ? R.ge3 : R.le2));
 
-  // 재산세 중복분 공제 (비례 근사)
-  let propCredit = 0;
+  // 재산세 중복분 공제 (종부세법 시행령 제4조의3 법정 산식)
+  //   공제할 재산세액 = 부과된 재산세 × (종부세 과세표준 × 재산세 공정시장가액비율 × 재산세 표준세율 0.4%)
+  //                    ÷ 재산세 과세표준을 표준세율로 계산한 재산세
+  let propCredit = 0, creditNumer = 0;
   if (base > 0 && stdSum > 0) {
-    const overlap = base * (baseSum / priceSum) * (stdSum / baseSum);
-    propCredit = Math.floor(Math.min(propTax, propTax * overlap / stdSum));
+    const propFmvAvg = baseSum / priceSum;               // 적용된 재산세 공정시장가액비율 (주택이 여럿이면 가중평균)
+    creditNumer = Math.floor(base * propFmvAvg * RULES.propTopRate);
+    propCredit = Math.floor(Math.min(propTax, propTax * creditNumer / stdSum));
   }
   const net = Math.max(0, gross - propCredit);
 
@@ -130,7 +134,7 @@ function jongbu(year, props, p) {
     capped = true;
   }
   const rural = Math.floor(tax * RULES.ruralRate);
-  return { priceSum, propTax, basic, fmv, base, gross, propCredit, credit, creditRate, ageRate, longRate, longKind,
+  return { priceSum, propTax, stdSum: Math.floor(stdSum), creditNumer, basic, fmv, base, gross, propCredit, credit, creditRate, ageRate, longRate, longKind,
     creditRaw: p.one ? Math.floor(net * creditRate / 100) : 0, age, hold, res, tax, capped, rural, total: tax + rural };
 }
 

@@ -1,6 +1,6 @@
 // 오프라인 지원용 서비스 워커
 // 앱 파일을 바꾸면 CACHE 버전을 올려야 휴대폰에 새 파일이 확실히 반영됩니다.
-const CACHE = "holdtax-v2";
+const CACHE = "holdtax-v3";
 const FILES = ["./", "index.html", "style.css", "tax.js", "app.js", "icons/icon-192.png", "icons/icon-512.png", "manifest.webmanifest"];
 
 // 설치 시 앱 파일을 모두 저장
